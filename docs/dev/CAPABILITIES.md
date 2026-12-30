@@ -1,6 +1,11 @@
 # 开发前功能查重
 
-[开发流程](../PLAN.md) · [开发规范](DEVELOPMENT.md)
+| 需求 | 已有入口 |
+| --- | --- |
+| 类型、Meta、NBT、实体继承关系及白名单 | [原生匹配与 TypeSet](../features/MATCHING.md) |
+| 超出 long 的整数、十进制除法和舍入 | [IBigInteger 与 IBigDecimal](../features/MATH.md) |
+
+[开发流程](PLAN.md) · [开发规范](DEVELOPMENT.md)
 
 先按场景检查下面的清单，再查 [ZenPlus Wiki](../README.md)。已有方法可直接使用时记录用法，只有存在明确语义缺口时才新增实现。核对目标类型、参数、返回类型和是否原地修改。例如已有数组排序与返回新集合的 sortedBy 语义不同。
 

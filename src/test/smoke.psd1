@@ -1,4 +1,6 @@
 @{
+    decimal=@{group='positive';case='core';output=@('ZP decimal 0.5:0.33:true:9223372036854775808','ZP third 0.3333333333333333333333333333333333')}
+    bigInteger=@{group='positive';case='core';output=@('ZP big 9223372036854775808:8:true:255')}
     nativeMatch=@{group='positive';case='core';output=@('ZP item true:false:false:true:true','ZP block true:false:true:true','ZP entity false:false:false')}
     damage=@{group='positive';case='core';output=@('ZP damage 8.0:12.5:10.0','ZP locals 2.0:0.099999994')}
     named=@{group='positive';case='core';output=@('ZP named 241:3:749:123')}

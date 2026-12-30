@@ -12,7 +12,7 @@ val result = values.filter(x => x % 2 == 0).map(x => x ** 2);
 print(result.joinToString(", "));
 ```
 
-[语言 Wiki](docs/README.md) · [路线图与提案](docs/PLAN.md) · [开发规范](docs/dev/DEVELOPMENT.md) · [交接与报告](docs/dev/HANDOFF.md) · [许可证](LICENSE)
+[语言 Wiki](docs/README.md) · [路线图与提案](docs/dev/PLAN.md) · [开发规范](docs/dev/DEVELOPMENT.md) · [交接与报告](docs/dev/HANDOFF.md) · [许可证](LICENSE)
 
 ## 开发入口
 
@@ -28,4 +28,4 @@ print(result.joinToString(", "));
 
 ## 路线图摘要
 
-P0–P3 涵盖类型、函数、集合与安全分支。P4–P9 扩展语法、建模、诊断、工程和运行时。P10–P13 探索宿主协议、数据表达式、局部语义和可逆计算。优先级与验收状态统一见[路线图](docs/PLAN.md#路线图)。
+P0–P3 涵盖类型、函数、集合与安全分支。P4–P9 扩展语法、建模、诊断、工程和运行时。P10–P13 探索宿主协议、数据表达式、局部语义和可逆计算。优先级与验收状态统一见[路线图](docs/dev/PLAN.md#路线图)。

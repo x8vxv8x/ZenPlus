@@ -1,5 +1,7 @@
-package com.smd.zenplus.matching;
+package com.smd.zenplus.zenscript.vanilla.block;
 
+import com.smd.zenplus.zenscript.collection.TypeSet;
+import static com.smd.zenplus.matching.TypeKeys.key;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.block.IBlockState;
 import stanhebben.zenscript.annotations.ZenMethod;
@@ -9,12 +11,8 @@ import stanhebben.zenscript.annotations.ZenExpansion;
 
 @ZenRegister
 @ZenExpansion("crafttweaker.block.IBlockState")
-public final class IBlockStateExpansion {
-    private IBlockStateExpansion() {}
-
-    static Block key(IBlockState value) {
-        return value == null ? null : CraftTweakerMC.getBlockState(value).getBlock();
-    }
+public final class BlockStateExpansion {
+    private BlockStateExpansion() {}
 
     @ZenMethod
     public static boolean isVariant(IBlockState value, IBlockState target) {

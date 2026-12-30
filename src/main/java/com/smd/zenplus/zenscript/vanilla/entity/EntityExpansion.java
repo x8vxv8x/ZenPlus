@@ -1,5 +1,8 @@
-package com.smd.zenplus.matching;
+package com.smd.zenplus.zenscript.vanilla.entity;
 
+import com.smd.zenplus.zenscript.collection.TypeSet;
+import static com.smd.zenplus.matching.TypeKeys.key;
+import static com.smd.zenplus.matching.TypeKeys.entityType;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.entity.IEntityDefinition;
 import stanhebben.zenscript.annotations.ZenMethod;
@@ -14,16 +17,6 @@ import stanhebben.zenscript.annotations.ZenExpansion;
 @ZenExpansion("crafttweaker.entity.IEntity")
 public final class EntityExpansion {
     private EntityExpansion() {}
-
-    static Class<?> key(IEntityDefinition target) {
-        Object entry = target == null ? null : target.getInternal();
-        return entry instanceof EntityEntry ? ((EntityEntry) entry).getEntityClass() : null;
-    }
-
-    private static Class<? extends Entity> entityType(IEntity value) {
-        Entity entity = value == null ? null : (Entity) value.getInternal();
-        return entity == null ? null : entity.getClass();
-    }
 
     @ZenMethod
     public static boolean isInstanceOf(IEntity value, IEntityDefinition target) {

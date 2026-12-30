@@ -1,4 +1,4 @@
-package com.smd.zenplus;
+package com.smd.zenplus.smoke;
 
 import stanhebben.zenscript.annotations.ZenClass;
 import stanhebben.zenscript.annotations.ZenMethod;

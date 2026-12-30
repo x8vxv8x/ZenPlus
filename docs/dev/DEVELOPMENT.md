@@ -1,5 +1,9 @@
 # 构建、编译规范和客户端回归
 
+正式源码位于 `src/main`。`smoke.ps1` 为 `runClient` 传入 `-PzenplusSmoke`，让 Gradle 创建 `src/smoke/java` 源码集并将其输出加入客户端类路径。独立模组 `zenplussmoke` 负责注册回调探针和监听主菜单。普通构建无需该参数。
+
+修改脚本 API 后，在项目根目录运行 `.\smoke.ps1 -Case core`。用例清单见 [smoke.psd1](../../src/test/smoke.psd1)，重点核对 `nativeMatch`、`bigInteger` 和 `decimal` 的预期输出。
+
 从 [开发入口](../../README.md#开发入口) 开始，先查 [已有功能](CAPABILITIES.md)。Gradle 使用 JDK 25，游戏使用 Java 8。在项目根目录的 PowerShell 中运行，客户端需要图形桌面。MixinBooter 11.18 由 Gradle 提供，避免在 run/mods 放重复 JAR。
 
 ## 新能力立项标准
@@ -14,7 +18,7 @@
 
 ## 开发流程
 
-1. 对照[交接](HANDOFF.md)和 `build/smoke` 最近报告，检查工作树与现有用例。从[路线图](../PLAN.md#路线图)选择能力，写明场景、预期类型、错误位置和兼容边界。
+1. 对照[交接](HANDOFF.md)和 `build/smoke` 最近报告，检查工作树与现有用例。从[路线图](PLAN.md#路线图)选择能力，写明场景、预期类型、错误位置和兼容边界。
 2. 对照依赖 JAR 核实脚本可见成员、重载、已有扩展与 Mixin 顺序。按下方规范实现，并同步补正例、负例和旧语法共存用例，覆盖空输入、作用域、求值次数和短路。
 3. 先构建，按需跑目标用例，再串行执行完整客户端回归。核对结果和诊断后，将可用行为写入 [Wiki](../README.md)。只在路线图更新阶段状态，在交接中记录最近报告、局限和下一步。提案表只维护设计规则与验收方式。
 

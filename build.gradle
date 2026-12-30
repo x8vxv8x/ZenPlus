@@ -160,6 +160,16 @@ dependencies {
 
 apply from: 'gradle/scripts/dependencies.gradle'
 
+if (providers.gradleProperty('zenplusSmoke').isPresent()) {
+    def probes = sourceSets.create('smoke') {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+    tasks.named('runClient', JavaExec).configure {
+        dependsOn probes.classesTaskName
+        classpath(probes.output)
+    }
+}
+
 if (propertyBool('use_mixins')) {
     ['runClient', 'runServer', 'runObfClient', 'runObfServer'].each { taskName ->
         tasks.named(taskName, JavaExec).configure { JavaExec task ->

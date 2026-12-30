@@ -1,5 +1,8 @@
-package com.smd.zenplus.matching;
+package com.smd.zenplus.zenscript.vanilla.item;
 
+import com.smd.zenplus.zenscript.collection.TypeSet;
+import static com.smd.zenplus.matching.TypeKeys.key;
+import static com.smd.zenplus.matching.TypeKeys.unwrap;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.item.IItemStack;
 import stanhebben.zenscript.annotations.ZenMethod;
@@ -10,15 +13,6 @@ import stanhebben.zenscript.annotations.ZenExpansion;
 @ZenExpansion("crafttweaker.item.IItemStack")
 public final class ItemExpansion {
     private ItemExpansion() {}
-
-    private static ItemStack unwrap(IItemStack value) {
-        return value == null ? ItemStack.EMPTY : (ItemStack) value.getInternal();
-    }
-
-    static Object key(IItemStack value) {
-        ItemStack stack = unwrap(value);
-        return stack == null || stack.isEmpty() ? null : stack.getItem();
-    }
 
     @ZenMethod
     public static boolean isVariant(IItemStack value, IItemStack target) {

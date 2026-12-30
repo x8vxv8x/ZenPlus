@@ -1,19 +1,16 @@
-package com.smd.zenplus.matching;
+package com.smd.zenplus.zenscript.vanilla.block;
 
+import com.smd.zenplus.zenscript.collection.TypeSet;
+import static com.smd.zenplus.matching.TypeKeys.key;
 import crafttweaker.annotations.ZenRegister;
 import stanhebben.zenscript.annotations.ZenMethod;
 import crafttweaker.api.block.IBlock;
-import crafttweaker.api.minecraft.CraftTweakerMC;
 import stanhebben.zenscript.annotations.ZenExpansion;
 
 @ZenRegister
 @ZenExpansion("crafttweaker.block.IBlock")
 public final class BlockExpansion {
     private BlockExpansion() {}
-
-    private static Object key(IBlock value) {
-        return value == null ? null : CraftTweakerMC.getBlock(value);
-    }
 
     @ZenMethod
     public static boolean isVariant(IBlock value, IBlock target) {

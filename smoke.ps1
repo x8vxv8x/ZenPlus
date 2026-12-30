@@ -28,7 +28,7 @@ function Invoke-ZenPlusSmoke([string]$Group, [string[]]$Names) {
         }
         $env:ZENPLUS_PROBE_ID=$id
         $start=Get-Date
-        $proc=Start-Process -FilePath '.\gradlew.bat' -ArgumentList 'runClient','--console=plain','--no-daemon' -PassThru -WindowStyle Hidden -RedirectStandardOutput "$out/client.log" -RedirectStandardError "$out/stderr.log"
+        $proc=Start-Process -FilePath '.\gradlew.bat' -ArgumentList 'runClient','-PzenplusSmoke','--console=plain','--no-daemon' -PassThru -WindowStyle Hidden -RedirectStandardOutput "$out/client.log" -RedirectStandardError "$out/stderr.log"
         $timeout=!$proc.WaitForExit($TimeoutSeconds*1000)
         if ($timeout) {
             taskkill.exe /PID $proc.Id /T /F | Out-Null

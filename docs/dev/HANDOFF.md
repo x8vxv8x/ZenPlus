@@ -1,6 +1,8 @@
 # ZenPlus 当前交接
 
-[开发入口](../../README.md) · [路线图](../PLAN.md#路线图) · [开发规范](DEVELOPMENT.md) · [语言 Wiki](../README.md)
+脚本扩展入口见[匹配指南](../features/MATCHING.md)和[数学指南](../features/MATH.md)。`matching/TypeKeys` 为 `zenscript/vanilla` 和 `zenscript/collection/TypeSet` 统一提取原生键。`zenscript/math` 保留两个不可变包装类型。测试探针位于 `src/smoke/java`，详见[开发说明](DEVELOPMENT.md)。
+
+[开发入口](../../README.md) · [路线图](PLAN.md#路线图) · [开发规范](DEVELOPMENT.md) · [语言 Wiki](../README.md)
 
 ## 本轮验收与后续
 
@@ -10,17 +12,8 @@
 
 ## 最近报告
 
-Arthas 读取 CRT 缓存，Armor_traits113 第 1585 行出现 DMUL 紧接 FSTORE，Tool_traits32 止于第 643 行，下一回调第 655 行疑似同因。独立 ASM 分支复现 Frame.merge 越界，添加 D2F 后通过。InitializerMixin 已在基本数值局部变量初始化时按声明类型转换。damage.zs 增加嵌套分支与高度差用例。正例、解析、类型报告依次为 a382bd636a0d430aba5da31bf80e32eb、e9828809d61a4ad9903a87e76f2ae883、2afde278417443729e250c4941d90374。原包需重启验证工具与护甲注册。
+无
 
-JavaLambdaMixin 按 Java 数值接口返回类型绑定未标注的 return，编译后恢复原节点。damage.zs 覆盖 float 回调中 double 乘法及原值返回。回归编号按正例、解析、类型顺序为 3bf90b5d0bb24abf921740ff334ba10a、0ff0235aef9d4dbcaad2dcfafa748dda、052ed9d7f93d4e13aeb986b8ee6a4d9d。GreedyCraft2 的工具脚本 ASM 栈帧异常仍需原包复测。
-
-构建成功。以下编号对应本机 `build/smoke/<编号>/report.json`。
-
-|组别|编号|核对内容|
-|---|---|---|
-|正例|aff002c81a53493c8788e2ab414ce162|named.zs 的 241:3:749:123、narrow.zs 的物品接口分支|
-|解析负例|5421b3a5129741a6828780c559b3119b|旧语法诊断与分组错误|
-|类型负例|f2a725e08b11476a85f3cb722df0f050|ZP410 未知、重复、缺少参数及顺序错误|
 
 ## 兼容边界
 

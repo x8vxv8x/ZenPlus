@@ -1,5 +1,6 @@
-package com.smd.zenplus.matching;
+package com.smd.zenplus.zenscript.collection;
 
+import com.smd.zenplus.matching.TypeKeys;
 import crafttweaker.annotations.ZenRegister;
 import crafttweaker.api.block.IBlockState;
 import crafttweaker.api.entity.IEntityDefinition;
@@ -24,22 +25,22 @@ public final class TypeSet {
         }
     }
 
-    boolean contains(Object key) {
+    public boolean contains(Object key) {
         return key != null && keys.contains(key);
     }
 
     @ZenMethod
     public static TypeSet items(IItemStack... targets) {
-        return new TypeSet(targets, ItemExpansion::key);
+        return new TypeSet(targets, TypeKeys::key);
     }
 
     @ZenMethod
     public static TypeSet blocks(IBlockState... targets) {
-        return new TypeSet(targets, IBlockStateExpansion::key);
+        return new TypeSet(targets, TypeKeys::key);
     }
 
     @ZenMethod
     public static TypeSet entities(IEntityDefinition... targets) {
-        return new TypeSet(targets, EntityExpansion::key);
+        return new TypeSet(targets, TypeKeys::key);
     }
 }
