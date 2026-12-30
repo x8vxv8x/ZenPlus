@@ -87,6 +87,18 @@ public abstract class ParsedExpressionMixin {
         if (number != null) cir.setReturnValue(number);
     }
 
+    private static final String ZENPLUS_ARGUMENT = "Lstanhebben/zenscript/parser/expression/ParsedExpression;readAssignExpression(Lstanhebben/zenscript/ZenTokener;Lstanhebben/zenscript/compiler/IEnvironmentGlobal;)Lstanhebben/zenscript/parser/expression/ParsedExpression;";
+
+    @Redirect(method = "readPostfixExpression", at = @At(value = "INVOKE", ordinal = 3, target = ZENPLUS_ARGUMENT))
+    private static ParsedExpression zenplus$firstArgument(ZenTokener t, IEnvironmentGlobal env) {
+        return NamedCall.argument(t, env);
+    }
+
+    @Redirect(method = "readPostfixExpression", at = @At(value = "INVOKE", ordinal = 4, target = ZENPLUS_ARGUMENT))
+    private static ParsedExpression zenplus$nextArgument(ZenTokener t, IEnvironmentGlobal env) {
+        return NamedCall.argument(t, env);
+    }
+
     @Inject(method = "readAssignExpression", at = @At("HEAD"), cancellable = true)
     private static void zenplus$arrow(ZenTokener t, IEnvironmentGlobal env,
                                       CallbackInfoReturnable<ParsedExpression> cir) {

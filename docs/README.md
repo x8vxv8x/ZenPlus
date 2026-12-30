@@ -60,6 +60,32 @@ print(why.test1); // "skipped"，hits 最终为 2
 
 `explain { 条件 }` 返回独立的 `string[string]`。按源码从左到右为逻辑与、逻辑或的叶子条件编号，`test0` 起记录 "true"、"false" 或 "skipped"，`at0` 起记录行号和列偏移。叶子要求 bool 或装箱布尔值，条件中的异常继续抛出。普通函数调用 `explain(x)` 保留原义。见[回归用例](../src/test/fixtures/explain.zs)。
 
+## 脚本函数命名参数
+
+```zenscript
+function digits(a as int, b as int = 4, c as int = 5) as int => a * 100 + b * 10 + c;
+val n = digits(7, c: 9); // 749
+var i = 1;
+val m = digits(c: i++, a: i++); // 241，i 为 3
+```
+
+位置参数在前，命名参数用冒号。显式实参按书写顺序各求值一次，未指定的参数使用声明中的默认表达式。未知、重复、遗漏必填参数或在命名参数之后传位置参数会报告 ZP410。适用于 CRT 提供形参名的脚本静态函数。见[用例](../src/test/fixtures/named.zs)。
+
+## 分支类型收窄
+
+```zenscript
+import crafttweaker.item.IIngredient;
+import crafttweaker.item.IItemStack;
+function display(item as IIngredient) as string {
+    if (item instanceof IItemStack && item.amount > 0) {
+        return item.definition.id;
+    }
+    return "other";
+}
+```
+
+在 if 语句的匹配分支和由短路保证匹配的右操作数中，稳定的函数参数与 val 可直接访问 Java 子类型的成员。var、重复读取的属性和提前返回后的后续语句仍需显式转换。见[用例](../src/test/fixtures/narrow.zs)。
+
 ## 类型、函数和数字
 
 在任意 `.zs` 文件中直接使用。别名按声明顺序解析，支持数组后缀、函数签名和块内遮蔽。同一作用域重复声明由 CRT 报错。直接递归会报 ZP301，前向引用按未知类型处理。
@@ -107,6 +133,10 @@ val next = values.map(function(v as int) as int { return v + 1; });
 |`joinToString(separator)`|按指定分隔符连接，空数组返回空串|
 
 ## 推断和闭包
+
+显式声明的基本数值局部变量在初始化时按声明类型转换。例如 `var dmg as float = health * 0.2;` 先完成乘法，再转换为 float 存入局部变量。
+
+传入 Java 数值回调的匿名函数省略返回类型时，返回值按接口签名转换。例如 float 回调中的 `return damage * 0.8;` 在乘法后转换回 float。见[回调用例](../src/test/fixtures/damage.zs)。
 
 混合数值的算术、三元分支和无目标类型的数组采用较宽的数值类型，引用数组继续沿用 ZenUtils 的公共类型推断。空数组应提供上下文。单表达式函数可以省略返回类型，递归或前向引用请显式声明返回类型。
 

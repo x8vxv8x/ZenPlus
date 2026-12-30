@@ -17,6 +17,12 @@ public abstract class CollectionCallMixin {
 
     @Inject(method = "compile", at = @At("HEAD"), cancellable = true)
     private void zenplus$call(IEnvironmentMethod env, ZenType predicted, CallbackInfoReturnable<IPartialExpression> cir) {
+        for (ParsedExpression arg : arguments) {
+            if (arg instanceof NamedCall) {
+                cir.setReturnValue(NamedCall.bind(receiver, arguments, env));
+                return;
+            }
+        }
         if (!(receiver instanceof Update.Member)) return;
         Update.Member member = (Update.Member) receiver;
         String name = member.zenplus$member();

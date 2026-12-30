@@ -20,8 +20,8 @@ public final class Power extends ParsedExpression {
     public Expression compile(IEnvironmentMethod env, ZenType predicted) {
         Expression left = base.compile(env, null).eval(env).cast(getPosition(), env, ZenType.DOUBLE);
         Expression right = exponent.compile(env, null).eval(env).cast(getPosition(), env, ZenType.DOUBLE);
-        return new TypedExpression(getPosition(), ZenType.DOUBLE, "**",
-                TypedExpression.Effect.PURE, left, right) {
+        return new Expression(getPosition()) {
+            @Override public ZenType getType() { return ZenType.DOUBLE; }
 
             @Override
             public void compile(boolean result, IEnvironmentMethod method) {

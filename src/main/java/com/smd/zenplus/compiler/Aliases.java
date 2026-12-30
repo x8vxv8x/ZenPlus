@@ -35,8 +35,7 @@ public final class Aliases {
         }, name.getPosition());
         ZenType type = ZenType.read(t, definition);
         t.required(T_SEMICOLON, "; expected");
-        TypeProvider alias = (scope, use) -> new TypeProvider.Snapshot(type);
-        alias.install(env, name.getValue(), name.getPosition());
+        env.putValue(name.getValue(), new stanhebben.zenscript.symbols.SymbolType(type), name.getPosition());
         return new StatementNull(name.getPosition());
     }
 }

@@ -1,4 +1,12 @@
 @{
+    nativeMatch=@{group='positive';case='core';output=@('ZP item true:false:false:true:true','ZP block true:false:true:true','ZP entity false:false:false')}
+    damage=@{group='positive';case='core';output=@('ZP damage 8.0:12.5:10.0','ZP locals 2.0:0.099999994')}
+    named=@{group='positive';case='core';output=@('ZP named 241:3:749:123')}
+    narrow=@{group='positive';case='core';output=@('ZP narrow minecraft:stone:minecraft:stone:other')}
+    unknownarg=@{group='types';case='types';error=':2 > ZP410 unknown parameter'}
+    duparg=@{group='types';case='types';error=':2 > ZP410 duplicate parameter'}
+    missingarg=@{group='types';case='types';error=':2 > ZP410 missing parameter'}
+    orderarg=@{group='types';case='types';error=':2 > ZP410 unexpected positional'}
     partition=@{group='positive';case='core';output=@('ZP split 4:3,1:0:x/y:1','ZP matching 0:7:4','ZP flags true')}
     badgroup=@{group='parse';case='diagnostics';error=':2 -- ZP622'}
     badmatching=@{group='types';case='types';error=':2 > ZP620'}

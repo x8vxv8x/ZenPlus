@@ -8,5 +8,6 @@ import stanhebben.zenscript.type.ZenType;
 
 @Mixin(value = StatementReturn.class, remap = false)
 public interface ReturnAccess extends Arrow.ReturnType {
+    @Accessor("returnType") ZenType zenplus$declaredResult();
     @Mutable @Accessor("returnType") void zenplus$result(ZenType type);
 }

@@ -77,7 +77,8 @@ public final class Explain extends ParsedExpression {
             return ZenType.BOOL.defaultValue(pos);
         }
         Expression test = value.cast(pos, env, ZenType.BOOL);
-        return new TypedExpression(pos, ZenType.BOOL, "observe", TypedExpression.Effect.WRITE, test) {
+        return new Expression(pos) {
+            @Override public ZenType getType() { return ZenType.BOOL; }
             @Override public void compile(boolean needed, IEnvironmentMethod method) {
                 MethodOutput out = method.getOutput();
                 out.loadObject(method.getLocal(report));
@@ -95,7 +96,8 @@ public final class Explain extends ParsedExpression {
         List<String> locations = new ArrayList<>();
         Expression tree = observe(condition, env, report, locations);
         String positions = String.join(",", locations);
-        return new TypedExpression(getPosition(), type, "explain", TypedExpression.Effect.WRITE, tree) {
+        return new Expression(getPosition()) {
+            @Override public ZenType getType() { return type; }
             @Override public void compile(boolean needed, IEnvironmentMethod method) {
                 MethodOutput out = method.getOutput();
                 int slot = method.getLocal(report);

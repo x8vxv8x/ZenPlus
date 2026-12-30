@@ -41,6 +41,6 @@ public final class Update extends ParsedExpression {
             return new ExpressionInvalid(pos);
         }
         Expression one = new ExpressionInt(pos, 1, ZenType.INT).cast(pos, env, type);
-        return path.update(op, post, old -> type.binary(pos, env, old, one, op));
+        return path.update(post, old -> type.binary(pos, env, old, one, op));
     }
 }

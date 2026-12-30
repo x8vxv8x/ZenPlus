@@ -47,15 +47,15 @@ final class AccessPath {
         return new ExpressionLocalGet(pos, slot);
     }
 
-    Expression update(OperatorType op, boolean post, java.util.function.UnaryOperator<Expression> change) {
+    Expression update(boolean post, java.util.function.UnaryOperator<Expression> change) {
         ZenType type = read.getType();
         Expression old = cache(read);
         Expression next = cache(change.apply(old).cast(pos, env, type));
         Expression write = array == null ? ref.assign(pos, env, next)
                 : array.getType().trinary(pos, env, array, index, next, OperatorType.INDEXSET);
         boolean indexed = array != null;
-        return new TypedExpression(pos, type, (post ? "post:" : "pre:") + op.name(),
-                TypedExpression.Effect.WRITE, read) {
+        return new Expression(pos) {
+            @Override public ZenType getType() { return type; }
 
             @Override public void compile(boolean result, IEnvironmentMethod method) {
                 for (Expression step : steps) step.compile(false, method);

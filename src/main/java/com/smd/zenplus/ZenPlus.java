@@ -13,6 +13,10 @@ public class ZenPlus {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        if (System.getenv("ZENPLUS_PROBE_ID") != null) {
+            crafttweaker.CraftTweakerAPI.registerClass(CallbackProbe.class);
+            crafttweaker.CraftTweakerAPI.registerClass(CallbackProbe.Damage.class);
+        }
         LOGGER.info("ZenPlus {} loaded", Tags.VERSION);
     }
 

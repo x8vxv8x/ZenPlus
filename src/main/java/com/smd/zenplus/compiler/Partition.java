@@ -98,8 +98,8 @@ public final class Partition extends ParsedExpression {
         Map<String, ZenType> fields = new LinkedHashMap<>();
         groups.forEach((name, target) -> fields.put(name, new ZenTypeArrayList(target == null ? item : target)));
         ZenType result = single ? fields.get("matches") : new Groups(fields);
-        return new TypedExpression(getPosition(), result, single ? "matching" : "splitby",
-                TypedExpression.Effect.UNKNOWN, source) {
+        return new Expression(getPosition()) {
+            @Override public ZenType getType() { return result; }
             @Override public void compile(boolean needed, IEnvironmentMethod method) {
                 MethodOutput out = method.getOutput();
                 source.compile(true, method);

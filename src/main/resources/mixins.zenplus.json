@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": ["AnyMixin", "ParsedExpressionMixin", "BinaryMixin", "ConditionalMixin", "LiteralMixin", "ReturnAccess",
     "StatementMixin", "InitializerMixin", "FunctionMixin", "MemberAccess", "IndexAccess", "ArrayMixin", "CollectionCallMixin",
-    "LogicalAccess", "AnyBoolMixin"],
+    "LogicalAccess", "AnyBoolMixin", "VariableAccess", "InstanceAccess", "UnaryAccess", "IfMixin",
+    "LogicalMixin", "FunctionAccess", "JavaLambdaMixin"],
   "injectors": {"defaultRequire": 1}
 }
