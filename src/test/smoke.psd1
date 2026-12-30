@@ -1,0 +1,42 @@
+@{
+    partition=@{group='positive';case='core';output=@('ZP split 4:3,1:0:x/y:1','ZP matching 0:7:4','ZP flags true')}
+    badgroup=@{group='parse';case='diagnostics';error=':2 -- ZP622'}
+    badmatching=@{group='types';case='types';error=':2 > ZP620'}
+    explain=@{group='positive';case='core';output=@('ZP explain true:false:skipped:true:2','ZP skipped skipped:false:5')}
+    badexplain=@{group='types';case='types';error=':2 > ZP610'}
+    foundation=@{group='positive';case='core';output=@('ZP foundation 16.0:2:3:4')}
+    nonNumeric=@{group='types';case='types';error=':2 > ZP201'}
+    safe=@{group='positive';case='core';output=@('ZP branch hit:2:1','ZP safe 4:6:3:7:c','ZP cast hello:missing','ZP direct hello:missing','ZP numeric 42:7')}
+    exhaustive=@{group='parse';case='diagnostics';error=':2 -- ZP603'}
+    badindex=@{group='types';case='types';error=':2 > ZP601'}
+    core=@{group='positive';case='core';output=@(
+        'ZP native'
+        'ZP core 2:3:n4,n16'
+        'ZP eval 1:1:1:1'
+        'ZP arrays v2/v3:2:10:0'
+        'ZP short 6'
+        'ZP inner ++ => **'
+        'ZP template 1024'
+        'ZP typed 4:4.0:2'
+        'ZP callback 8:42'
+        'ZP infer 1.5:1.0:1.0'
+        'ZP lambda 12:3:9:5:9'
+        'ZP containers 7:8:2:1'
+        'ZP aggregate 2,4,6:2:3:7'
+        'ZP indexed 7/5/3/1:6:1'
+        'ZP nested 8:0:1,3,5,7:6'
+    )}
+    power=@{group='positive';case='power';output=@('ZP values 512.0,4.0,0.5,25.0')}
+    error=@{group='parse';case='error';error=':1 -- Invalid expression'}
+    cycle=@{group='parse';case='diagnostics';error=':2 -- ZP301'}
+    number=@{group='parse';case='diagnostics';error=':2 -- ZP101'}
+    arrow=@{group='parse';case='diagnostics';error=':2 -- Invalid expression'}
+    repeated=@{group='parse';case='diagnostics';error=':2 -- ZP401'}
+    member=@{group='types';case='types';error=':3 > int value has no members'}
+    update=@{group='types';case='types';error=':2 > value cannot be changed'}
+    callback=@{group='types';case='types';error=':2 > map expected a function'}
+    duplicate=@{group='types';case='types';error=':2 > Value already defined in this scope'}
+    arity=@{group='types';case='types';error=':2 > ZP402'}
+    ambiguous=@{group='types';case='types';error=':2 > ZP402'}
+    flat=@{group='types';case='types';error=':2 > ZP501'}
+}

@@ -1,0 +1,76 @@
+if (1 == 1 && "=>" != "++") print("ZP native");
+typealias Numbers = int[];
+function square(x as int) as int => x * x;
+var index as int = 0b10;
+val old = index++;
+val values as Numbers = [1, 2, 3, 4];
+val names as string[] = values.filter(v => v % 2 == 0).map(v => "n" ~ square(v));
+val joined = names.joinToString(",");
+print("ZP core " ~ old ~ ":" ~ index ~ ":" ~ joined);
+function selectArray(a as int[], state as int[]) as int[] {
+    state[0]++;
+    return a;
+}
+function label(n as int) as string => "v" ~ n;
+val state as int[] = [0];
+var k = 0;
+val before = selectArray(values, state)[k++]++;
+val after = --values[0];
+if (false && k++ > 0) print("unreachable");
+if (true || k++ > 0) print("ZP eval " ~ state[0] ~ ":" ~ k ~ ":" ~ before ~ ":" ~ after);
+val empty as int[] = [];
+val mapped = values.drop(1).take(2).map(x => label(x));
+print("ZP arrays " ~ mapped.joinToString("/") ~ ":" ~ values.count(v => v > 2) ~ ":" ~ values.sumOf(v => v) ~ ":" ~ empty.filter(x => true).length);
+var hits = 0;
+val found = values.any(v => hits++ == 1);
+values.forEach(v => hits++);
+if (found && empty.all(v => false) && values.none(v => v < 0)) print("ZP short " ~ hits);
+typealias Amount = int;
+{
+    typealias Amount = string;
+    val inner as Amount = "++ => **";
+    print("ZP inner " ~ inner);
+}
+val outer as Amount = 1_024;
+print(`ZP template ${outer}`);
+val twice as function(int)int = x => x * 2;
+val powers as double[] = values.map(v => v ** 2);
+val nested = values.map(v => values.count(w => w > v));
+print("ZP typed " ~ twice(2) ~ ":" ~ powers[1] ~ ":" ~ nested[1]);
+val callbacks = values.map(function(x as int) as int {
+    typealias Amount = string;
+    val local as Amount = "local";
+    return x + 1;
+}).map(twice);
+val checkScope as Amount = 42;
+print("ZP callback " ~ callbacks[2] ~ ":" ~ checkScope);
+function scaled(n as int) => n + 0.5;
+function maker(n as int) as function(int)int => x => n * x;
+val times = maker(3);
+val add = (a as int, b as int) => a + b;
+val zero = () => 9;
+val mixed = [1, 2.5, 3];
+val blockNumbers = values.map(x => {
+    val y = x * 2;
+    return y + 1;
+});
+val refs = values.map(::square);
+print("ZP infer " ~ scaled(1) ~ ":" ~ mixed[0] ~ ":" ~ (true ? 1 : 2.5));
+print("ZP lambda " ~ times(4) ~ ":" ~ add(1,2) ~ ":" ~ zero() ~ ":" ~ blockNumbers[1] ~ ":" ~ refs[2]);
+val list as [int] = [1, 2, 3];
+val dict as int[string] = {"filter": 2, "b": 4};
+val totals = list.map(x => x + 1).filter(x => x > 2).fold(0, (s, x) => s + x);
+val byKey = dict.mapValues((key, v) => v * 2);
+val filtered = dict.filter((key, v) => v > 2);
+print("ZP containers " ~ totals ~ ":" ~ byKey["b"] ~ ":" ~ dict.filter ~ ":" ~ filtered.length);
+val zipped = values.zip(list, (a, b) => a + b);
+val grouped = values.groupBy(x => x % 2);
+val flat = values.take(2).flatMap(x => [x, x]).distinctBy(x => x);
+print("ZP aggregate " ~ zipped.joinToString(",") ~ ":" ~ grouped[1].length ~ ":" ~ flat.reduce((s, x) => s + x) ~ ":" ~ empty.fold(7, (s, x) => s + x));
+val indexed = values.mapIndexed((i, x) => i + x).sortedByDescending(x => x);
+print("ZP indexed " ~ indexed.joinToString("/") ~ ":" ~ list.toArray().sum() ~ ":" ~ list.firstOrNull());
+val curry as function(int)function(int)int = x => y => x + y;
+val plusFive = curry(5);
+val asList = values.toList();
+val doubledList = asList.mapIndexed((i, n) => i + n);
+print("ZP nested " ~ plusFive(3) ~ ":" ~ empty.sum() ~ ":" ~ doubledList.joinToString(",") ~ ":" ~ dict.fold(0, (s, key, v) => s + v));

@@ -1,0 +1,10 @@
+val xs as any[] = [3, "x", 1, true, "y"];
+val numbers = xs matching int;
+val groups = xs splitby { int => ints; int => duplicate; string => words; else => rest; };
+print("ZP split " ~ numbers.sum() ~ ":" ~ groups.ints.joinToString(",") ~ ":" ~ groups.duplicate.count() ~ ":" ~ groups.words.joinToString("/") ~ ":" ~ groups.rest.count());
+val flags = xs matching bool;
+print("ZP flags " ~ flags[0]);
+val empty as int[] = [];
+val values as [int] = [2, 5];
+val dict as int[string] = {"x": 4};
+print("ZP matching " ~ (empty matching int).count() ~ ":" ~ (values matching int).sum() ~ ":" ~ (dict matching int).sum());
