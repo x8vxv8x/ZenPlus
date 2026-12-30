@@ -50,7 +50,7 @@ version = propertyString('mod_version')
 group = propertyString('root_package')
 
 base {
-    archivesName.set(propertyString('mod_id'))
+    archivesName.set(propertyString('mod_name'))
 }
 
 tasks.decompressDecompiledSources.enabled !propertyBool('change_minecraft_sources') || !layout.buildDirectory.dir('rfg/minecraft-src').get().asFile.exists()
@@ -121,6 +121,7 @@ repositories {
 }
 
 dependencies {
+    runtimeOnly("zone.rong:mixinbooter:11.18") { transitive = false }
     if (propertyBool('use_modern_java_syntax')) {
         annotationProcessor 'com.github.bsideup.jabel:jabel-javac-plugin:1.0.0'
         // Workaround for https://github.com/bsideup/jabel/issues/174
@@ -244,7 +245,7 @@ jar {
         if (propertyBool('use_access_transformer')) {
             attribute_map['FMLAT'] = propertyString('access_transformer_locations')
         }
-        def mixinConfigs = propertyStringList('mixin_configs')
+        def mixinConfigs = propertyBool('use_mixins') ? propertyStringList('mixin_configs') : []
         if (!mixinConfigs.isEmpty()) {
             attribute_map['MixinConfigs'] = mixinConfigs.join(',')
         }
