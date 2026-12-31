@@ -16,6 +16,8 @@ public abstract class InitializerMixin {
         if (value == null || type == null || value.getType() == type) return value;
         // Numeric promotion can leave a wider operand than the declared local's store accepts.
         ZenType source = value.getType();
+        if (source == ZenType.STRING && type.toJavaClass() == java.util.UUID.class)
+            return new com.smd.zenplus.compiler.UuidInitializer(value, type, env);
         if (type != ZenType.ANY && (type.isPointer() || type.getNumberType() <= 0
                 || source == null || source.isPointer() || source.getNumberType() <= 0)) return value;
         return value.cast(value.getPosition(), env, type);

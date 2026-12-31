@@ -8,6 +8,7 @@
 - [数组、List 和 Map](features/COLLECTIONS.md)
 - [物品、方块和实体匹配](features/MATCHING.md)
 - [大整数与高精度小数](features/MATH.md)
+- [玩家持久化属性修饰符](features/ATTRIBUTES.md)
 
 ## 项目开发
 

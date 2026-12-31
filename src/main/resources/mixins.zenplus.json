@@ -4,9 +4,9 @@
   "minVersion": "0.8",
   "package": "com.smd.zenplus.mixin",
   "compatibilityLevel": "JAVA_8",
-  "mixins": ["AnyMixin", "ParsedExpressionMixin", "BinaryMixin", "ConditionalMixin", "LiteralMixin", "ReturnAccess",
+  "mixins": ["ModifierCallMixin", "AnyMixin", "ParsedExpressionMixin", "BinaryMixin", "ConditionalMixin", "LiteralMixin", "ReturnAccess",
     "StatementMixin", "InitializerMixin", "FunctionMixin", "MemberAccess", "IndexAccess", "ArrayMixin", "CollectionCallMixin",
     "LogicalAccess", "AnyBoolMixin", "VariableAccess", "InstanceAccess", "UnaryAccess", "IfMixin",
-    "LogicalMixin", "FunctionAccess", "JavaLambdaMixin", "StackOriginAccess", "LongArrayAccess"],
+    "LogicalMixin", "FunctionAccess", "JavaLambdaMixin", "StackOriginAccess", "LongArrayAccess", "StringLiteralAccess"],
   "injectors": {"defaultRequire": 1}
 }
