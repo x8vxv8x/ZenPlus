@@ -58,7 +58,7 @@ public final class NBTList {
     }
 
     final NBTTagList tag;
-    private final boolean writable;
+    final boolean writable;
 
     NBTList(NBTTagList tag, boolean writable) {
         this.tag = tag;
@@ -250,5 +250,22 @@ public final class NBTList {
         checkIndex(index);
         checkType(2);
         tag.set(index, new NBTTagShort(value));
+    }
+
+    @ZenMethod public void mergeByInt(NBTList other, String key) { keyed(other, key, 3); }
+    @ZenMethod public void mergeByString(NBTList other, String key) { keyed(other, key, 8); }
+    private void keyed(NBTList other, String key, int type) {
+        checkWrite();
+        checkType(10);
+        other.checkType(10);
+        NBTMerge.keyed(tag, other.tag, key, type);
+    }
+
+    @ZenMethod public java.util.List<NBTCompound> compounds() {
+        checkType(10);
+        return new java.util.AbstractList<NBTCompound>() {
+            @Override public int size() { return NBTList.this.size(); }
+            @Override public NBTCompound get(int index) { return getCompound(index); }
+        };
     }
 }

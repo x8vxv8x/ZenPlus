@@ -164,8 +164,16 @@ if (providers.gradleProperty('zenplusSmoke').isPresent()) {
     def probes = sourceSets.create('smoke') {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
     }
+    def capture = tasks.register('captureScriptClasses', Jar) {
+        from probes.output
+        include '**/ScriptCapture.class'
+        archiveClassifier = 'smoke-capture'
+        destinationDirectory = layout.buildDirectory.dir('smoke')
+        manifest.attributes('Premain-Class': 'com.smd.zenplus.smoke.ScriptCapture')
+    }
     tasks.named('runClient', JavaExec).configure {
-        dependsOn probes.classesTaskName
+        dependsOn probes.classesTaskName, capture
+        doFirst { jvmArgs("-javaagent:${capture.get().archiveFile.get().asFile}") }
         classpath(probes.output)
     }
 }

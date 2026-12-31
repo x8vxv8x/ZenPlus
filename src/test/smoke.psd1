@@ -1,4 +1,5 @@
 @{
+    nbtChain=@{group='positive';case='core';output=@('ZP nbt chain 7:2:5','ZP nbt bytecode true','ZP nbt plan 5','ZP nbt depth 19:3')}
     localUuid=@{group='positive';case='core';output=@('ZP uuid false:false','ZP uuid false:true')}
     decimal=@{group='positive';case='core';output=@('ZP decimal 0.5:0.33:true:9223372036854775808','ZP third 0.3333333333333333333333333333333333')}
     bigInteger=@{group='positive';case='core';output=@('ZP big 9223372036854775808:8:true:255')}

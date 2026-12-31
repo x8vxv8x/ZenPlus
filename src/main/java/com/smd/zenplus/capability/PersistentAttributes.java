@@ -1,20 +1,20 @@
 package com.smd.zenplus.capability;
 
+import com.google.common.collect.HashBasedTable;
+import com.google.common.collect.Table;
 import java.util.*;
-import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.*;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 
 final class PersistentAttributes implements PlayerAbility {
-    private final IdentityHashMap<AttributeModifier, IAttribute> managed = new IdentityHashMap<>(2);
+    private final Table<IAttribute, UUID, AttributeModifier> managed = HashBasedTable.create();
     private AbstractAttributeMap owner;
     private NBTTagList pending;
 
-
     static AttributeModifier copy(AttributeModifier m) {
-        return new AttributeModifier(m.getID(), m.getName(), m.getAmount(), m.getOperation()).setSaved(false);
+        return new AttributeModifier(m.getID(), m.getName(), m.getAmount(), m.getOperation()).setSaved(m.isSaved());
     }
 
     private IAttributeInstance resolve(AbstractAttributeMap map, String name) {
@@ -25,7 +25,7 @@ final class PersistentAttributes implements PlayerAbility {
     private AttributeModifier owned(IAttributeInstance a, UUID id) {
         if (a == null || id == null) return null;
         AttributeModifier m = a.getModifier(id);
-        return m != null && managed.get(m) == a.getAttribute() ? m : null;
+        return m != null && managed.get(a.getAttribute(), id) == m ? m : null;
     }
 
     AttributeModifier find(AbstractAttributeMap map, String name, UUID id) {
@@ -35,32 +35,20 @@ final class PersistentAttributes implements PlayerAbility {
     List<AttributeModifier> values(AbstractAttributeMap map, String name) {
         IAttributeInstance a = resolve(map, name);
         List<AttributeModifier> result = new ArrayList<>();
-        if (a != null) managed.forEach((m, attr) -> {
-            if (attr == a.getAttribute() && a.getModifier(m.getID()) == m) result.add(m);
+        if (a != null) managed.row(a.getAttribute()).forEach((id, m) -> {
+            if (a.getModifier(id) == m) result.add(m);
         });
         return result;
     }
 
     private void detach(IAttributeInstance a, AttributeModifier m) {
         a.removeModifier(m);
-        managed.remove(m);
+        managed.remove(a.getAttribute(), m.getID());
     }
 
     private void attach(IAttributeInstance a, AttributeModifier m) {
         a.applyModifier(m);
-        managed.put(m, a.getAttribute());
-    }
-
-    private void update(IAttributeInstance a, AttributeModifier m, double amount) {
-        if (m.getAmount() == amount && !m.isSaved()) return;
-        if (a.getClass() == ModifiableAttributeInstance.class) {
-            m.amount = amount;
-            m.setSaved(false);
-            ((ModifiableAttributeInstance) a).flagForUpdate();
-        } else {
-            detach(a, m);
-            attach(a, new AttributeModifier(m.getID(), m.getName(), amount, m.getOperation()).setSaved(false));
-        }
+        managed.put(a.getAttribute(), m.getID(), m);
     }
 
     boolean set(AbstractAttributeMap map, String name, String label, double amount, int op, String text) {
@@ -87,13 +75,14 @@ final class PersistentAttributes implements PlayerAbility {
         if (a == null) return false;
         AttributeModifier old = a.getModifier(id);
         if (old != null && !replace) return false;
-        if (old != null && managed.get(old) == a.getAttribute()
-                && old.getOperation() == op && label.equals(old.getName())) {
-            update(a, old, amount);
+        if (old != null && managed.get(a.getAttribute(), id) == old
+                && old.getOperation() == op && label.equals(old.getName()) && old.getAmount() == amount) {
+            old.setSaved(true);
             return true;
         }
+        // CrT can apply the same object to another instance with an independent value cache.
         if (old != null) detach(a, old);
-        attach(a, new AttributeModifier(id, label, amount, op).setSaved(false));
+        attach(a, new AttributeModifier(id, label, amount, op).setSaved(true));
         return true;
     }
 
@@ -116,20 +105,19 @@ final class PersistentAttributes implements PlayerAbility {
     }
 
     private void clearMatching(IAttributeInstance selected) {
-        managed.entrySet().removeIf(entry -> {
-            IAttributeInstance a = owner.getAttributeInstance(entry.getValue());
-            AttributeModifier m = entry.getKey();
-            if (a == null || a.getModifier(m.getID()) != m) return true;
+        managed.cellSet().removeIf(cell -> {
+            IAttributeInstance a = owner.getAttributeInstance(cell.getRowKey());
+            if (a == null || a.getModifier(cell.getColumnKey()) != cell.getValue()) return true;
             if (selected != null && selected != a) return false;
-            a.removeModifier(m);
+            a.removeModifier(cell.getValue());
             return true;
         });
     }
 
     private void prune() {
-        managed.entrySet().removeIf(e -> {
-            IAttributeInstance a = owner.getAttributeInstance(e.getValue());
-            return a == null || a.getModifier(e.getKey().getID()) != e.getKey();
+        managed.cellSet().removeIf(cell -> {
+            IAttributeInstance a = owner.getAttributeInstance(cell.getRowKey());
+            return a == null || a.getModifier(cell.getColumnKey()) != cell.getValue();
         });
     }
 
@@ -140,12 +128,12 @@ final class PersistentAttributes implements PlayerAbility {
     void transferTo(PersistentAttributes target, AbstractAttributeMap map) {
         prune();
         if (target != this) target.restore(map);
-        Iterator<Map.Entry<AttributeModifier, IAttribute>> it = managed.entrySet().iterator();
+        Iterator<Table.Cell<IAttribute, UUID, AttributeModifier>> it = managed.cellSet().iterator();
         while (it.hasNext()) {
-            Map.Entry<AttributeModifier, IAttribute> e = it.next();
-            AttributeModifier m = e.getKey();
-            IAttributeInstance from = owner.getAttributeInstance(e.getValue());
-            IAttributeInstance to = map.getAttributeInstance(e.getValue());
+            Table.Cell<IAttribute, UUID, AttributeModifier> cell = it.next();
+            AttributeModifier m = cell.getValue();
+            IAttributeInstance from = owner.getAttributeInstance(cell.getRowKey());
+            IAttributeInstance to = map.getAttributeInstance(cell.getRowKey());
             if (to == null) {
                 it.remove();
                 continue;
@@ -154,11 +142,10 @@ final class PersistentAttributes implements PlayerAbility {
             if (from != to) from.removeModifier(m);
             if (conflict != null && conflict != m) {
                 to.removeModifier(conflict);
-                if (target != this) target.managed.remove(conflict);
             }
             if (conflict != m) to.applyModifier(m);
             if (target != this) {
-                target.managed.put(m, to.getAttribute());
+                target.managed.put(to.getAttribute(), m.getID(), m);
                 it.remove();
             }
         }
@@ -176,8 +163,9 @@ final class PersistentAttributes implements PlayerAbility {
             NBTTagCompound tag = list.getCompoundTagAt(i);
             String name = tag.getString("Attribute");
             if (name.isEmpty() || !tag.hasUniqueId("UUID")) continue;
-            AttributeModifier m = SharedMonsterAttributes.readAttributeModifierFromNBT(tag);
-            if (m != null) set(map, name, m.getName(), m.getAmount(), m.getOperation(), m.getID());
+            IAttributeInstance a = map.getAttributeInstanceByName(name);
+            AttributeModifier current = a == null ? null : a.getModifier(tag.getUniqueId("UUID"));
+            if (current != null && current.isSaved()) managed.put(a.getAttribute(), current.getID(), current);
         }
     }
 
@@ -189,9 +177,10 @@ final class PersistentAttributes implements PlayerAbility {
         }
         prune();
         NBTTagList list = new NBTTagList();
-        managed.forEach((m, attr) -> {
-            NBTTagCompound tag = SharedMonsterAttributes.writeAttributeModifierToNBT(m);
-            tag.setString("Attribute", attr.getName().toLowerCase(Locale.ROOT));
+        managed.cellSet().forEach(cell -> {
+            NBTTagCompound tag = new NBTTagCompound();
+            tag.setUniqueId("UUID", cell.getColumnKey());
+            tag.setString("Attribute", cell.getRowKey().getName());
             list.appendTag(tag);
         });
         data.setTag("Modifiers", list);

@@ -23,4 +23,4 @@ print(why.result); // "true"
 print(why.test1); // "skipped"，hits 最终为 2
 ```
 
-`explain { 条件 }` 返回独立的 `string[string]`。按源码从左到右为逻辑与、逻辑或的叶子条件编号，`test0` 起记录 "true"、"false" 或 "skipped"，`at0` 起记录行号和列偏移。叶子要求 bool 或装箱布尔值，条件中的异常继续抛出。普通函数调用 `explain(x)` 保留原义。见[回归用例](../../src/test/fixtures/explain.zs)。
+`explain { 条件 }` 返回独立的 `string[string]`。按源码从左到右为逻辑与、逻辑或的叶子条件编号，`test0` 起记录 "true"、"false" 或 "skipped"，`at0` 起记录行号和列偏移。每个条件都要返回布尔值。条件执行出错时，`explain` 不会忽略错误。普通函数调用 `explain(x)` 保留原义。见[回归用例](../../src/test/fixtures/explain.zs)。

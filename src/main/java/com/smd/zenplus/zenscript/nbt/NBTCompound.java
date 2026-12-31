@@ -109,7 +109,7 @@ public final class NBTCompound {
         longArray(key)[index] = value;
     }
     final NBTTagCompound tag;
-    private final boolean writable;
+    final boolean writable;
     private static final NBTCompound EMPTY = new NBTCompound(new NBTTagCompound(), false);
 
     NBTCompound(NBTTagCompound tag, boolean writable) {
@@ -125,7 +125,7 @@ public final class NBTCompound {
         return new NBTCompound(java.util.Objects.requireNonNull(tag), true);
     }
 
-    private NBTTagCompound write() {
+    NBTTagCompound write() {
         if (!writable) throw new IllegalStateException("Read-only compound");
         return tag;
     }
@@ -133,9 +133,10 @@ public final class NBTCompound {
     @ZenMethod public static NBTCompound create() { return edit(new NBTTagCompound()); }
     @ZenMethod public NBTCompound copy() { return edit(tag.copy()); }
     @ZenMethod public boolean has(String key) { return tag.hasKey(key); }
+    @ZenMethod public boolean hasKey(String key) { return tag.hasKey(key); }
     @ZenMethod public int typeOf(String key) { return tag.getTagId(key); }
     @ZenMethod public void remove(String key) { write().removeTag(key); }
-    @ZenMethod public void merge(NBTCompound other) { write().merge(other.tag.copy()); }
+    @ZenMethod public void merge(NBTCompound other) { NBTMerge.merge(write(), other.tag); }
 
     @ZenMethod public int getInt(String key) { return tag.getInteger(key); }
     @ZenMethod public void setInt(String key, int value) { write().setInteger(key, value); }
@@ -216,5 +217,33 @@ public final class NBTCompound {
     @ZenMethod
     public void setList(String key, NBTList value) {
         write().setTag(key, value.tag.copy());
+    }
+
+    @ZenMethod public java.util.Map<String,Integer> ints() {
+        java.util.Map<String,Integer> result = new java.util.LinkedHashMap<>();
+        for (String key : tag.getKeySet()) if (tag.hasKey(key, 3)) result.put(key, tag.getInteger(key));
+        return result;
+    }
+
+    public NBTCompound copyPlan(NBTPlan plan) { return plan.apply(create(), this); }
+    public void mergePlan(NBTCompound source, NBTPlan plan) { plan.apply(this, source); }
+
+    @ZenMethod public NBTCompound copyOnly(String[] paths) { return selected(paths, false); }
+    @ZenMethod public NBTCompound copyExcept(String[] paths) { return selected(paths, true); }
+    private NBTCompound selected(String[] paths, boolean except) {
+        NBTCompound result = create();
+        NBTMerge.apply(result.tag, tag, NBTMerge.select(paths), !except, except);
+        return result;
+    }
+
+    @ZenMethod public void mergeOnly(NBTCompound other, String[] paths) {
+        NBTMerge.apply(write(), other.tag, NBTMerge.select(paths), true, false);
+    }
+    @ZenMethod public void mergeExcept(NBTCompound other, String[] paths) {
+        NBTMerge.apply(write(), other.tag, NBTMerge.select(paths), false, true);
+    }
+    @ZenMethod public void deepMerge(NBTCompound other) { merge(other); }
+    @ZenMethod public void deepMerge(NBTCompound other, java.util.Map<String,String> rules) {
+        NBTMerge.apply(write(), other.tag, NBTMerge.rules(rules), false, false);
     }
 }

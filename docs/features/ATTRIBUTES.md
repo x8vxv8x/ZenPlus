@@ -1,8 +1,10 @@
 # 玩家持久化属性修饰符
 
+[返回索引](../README.md)
+
 通过 `player.persistentAttributes` 管理需要跨登录、死亡重生和维度切换保留的属性加成。只在奖励发放、数值变化或撤销时调用，无需在每个 tick 移除再添加。
 
-该属性扩展自 `crafttweaker.player.IPlayer`，返回 `mods.zenplus.PersistentAttributes`。仅服务端可用，客户端或玩家能力不可用时返回 `null`。每次从事件中的当前玩家获取，避免跨重生缓存旧对象。
+请在服务端事件中从当前玩家获取 `player.persistentAttributes`。如果返回 `null`，请跳过本次操作。玩家重生后需要重新获取。
 
 ## 示例
 
@@ -39,26 +41,40 @@ function revokeLivingDew(player as IPlayer) as void {
 
 | 方法 | 返回类型 | 行为 |
 | --- | --- | --- |
-| `add(name, modifier)` | `bool` | 仅新增。托管记录或当前属性实例已有同 UUID 时返回 false。 |
+| `add(name, modifier)` | `bool` | 仅新增。该属性已有相同 UUID 的加成 时返回 false。 |
 | `set(name, modifierName, amount, operation, uuid)` | `bool` | 添加或覆盖。名称不能为空，运算类型为 0、1 或 2。已有记录复用 UUID。 |
-| `has(name, uuid)` | `bool` | 检查是否有托管记录。 |
+| `has(name, uuid)` | `bool` | 检查这条加成是否由 ZenPlus 管理。 |
 | `get(name, uuid)` | `AttributeModifier` | 返回记录的副本，找不到时返回 null。 |
 | `getAll(name)` | `AttributeModifier[]` | 返回该属性的修饰符副本数组，没有记录时为空数组。 |
-| `remove(name, uuid)` | `bool` | 删除记录并移除匹配的运行时修饰符，无记录时返回 false。 |
-| `clear(name)` | `void` | 清除该属性的全部托管记录及匹配的修饰符。 |
-| `clearAll()` | `void` | 清除所有属性的托管记录及匹配的修饰符。 |
+| `remove(name, uuid)` | `bool` | 移除指定加成，未找到时返回 `false`。 |
+| `clear(name)` | `void` | 清除该属性的所有由 ZenPlus 管理的加成。 |
+| `clearAll()` | `void` | 清除所有属性的由 ZenPlus 管理的加成。 |
 
+## 如何选择运算方式
 
-属性未注册或数值非有限时，`add` 和 `set` 返回 false。每种独立加成应使用自己的固定 UUID。`set` 和恢复操作会覆盖同一属性下相同 UUID 的修饰符，包括其他来源的同 UUID 修饰符。
+| `operation` | 效果 | 示例 |
+| --- | --- | --- |
+| `0` | 直接增加固定数值 | `25.0` 增加 25 点生命上限。 |
+| `1` | 按固定加成后的数值计算比例，同类比例相加 | 两个 `0.1` 合计增加 20%。 |
+| `2` | 按当前结果逐次相乘 | 两个 `0.1` 依次乘以 1.1，合计增加 21%。 |
 
-局部变量用 `val id as uuid = "c4737c85-1220-4ac4-8530-e170e8b4902e";` 声明，无需导入。固定字面量在编译时校验并拆为两个 long，执行声明时构造 UUID。动态字符串在执行声明时解析，格式无效返回 null。仅接受标准小写格式（8-4-4-4-12）。属性接口直接接收 uuid。
+## 更新同一条加成
 
-## 高频数值更新
+每种独立加成都要使用自己的固定 UUID。再次用相同的属性名和 UUID 调用 `set` 即可更新数值，无需先删除。只想新增、避免覆盖已有加成时用 `add`。
 
-可直接写 `attrs.set("generic.maxHealth", "bonus", amount, 0, "c4737c85-1220-4ac4-8530-e170e8b4902e");`。属性名和 UUID 都是固定字符串时，脚本调用点可复用原生 UUID 和已知原版属性定义。模组属性按当前玩家属性表查找。动态 UUID 字符串在调用时解析，无效值返回 false。
+```zenscript
+val attrs = player.persistentAttributes;
+if (!isNull(attrs)) {
+    attrs.set("generic.maxHealth", "bonus", 30.0, 0,
+        "c4737c85-1220-4ac4-8530-e170e8b4902e");
+}
+```
 
-重复调用 `set` 即可。内容相同会跳过刷新，仅数值变化时原版属性实例原地更新。若只希望更新已托管的加成，先用 `has` 检查。自定义属性实例仍使用移除再添加。
+- `set` 也能直接接收 UUID 字符串。请使用标准小写格式，分组长度为 8-4-4-4-12。传入无效字符串时返回 `false`。
+- 查询和删除时，按上方示例声明 `val id as uuid`，无需导入。动态字符串转换失败时得到 `null`。
+- 属性未注册、数值为无穷大或 NaN 时，`add` 和 `set` 返回 `false`。
+- 同一属性下，`set` 和重生恢复可能覆盖其他来源使用相同 UUID 的加成。请勿共用 UUID。
 
-## 保存与恢复
+## 加成什么时候会消失
 
-玩家能力通过对象引用标记托管关系，运行时与原版属性表共享同一个修饰符。登录从 NBT 恢复，Clone 直接迁移仍在生效的托管对象，重生与维度切换时检查引用。外部移除或替换后不会自动补回。需要重新发放时调用 `set`。
+加成会在重新登录、死亡重生和切换维度后保留。其他脚本移除或替换加成后，ZenPlus 不会自动补发。要重新发放，请再次调用 `set`。如果通过 CrT 将实际加成的 `saved` 设为 `false`，下次读档时该加成会消失。

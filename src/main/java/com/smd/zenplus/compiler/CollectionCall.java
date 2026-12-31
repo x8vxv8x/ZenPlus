@@ -159,6 +159,8 @@ public final class CollectionCall extends Expression {
 
     @Override public void compile(boolean needed, IEnvironmentMethod env) {
         MethodOutput out = env.getOutput();
+        if (callback.inline && callback.parameters.length == 1 &&
+                NBTChain.loop(source, op, body, callback.parameters[0], needed, env)) return;
         int cursor = out.local(CollectionCursor.class);
         out.newObject(CollectionCursor.class);
         out.dup();

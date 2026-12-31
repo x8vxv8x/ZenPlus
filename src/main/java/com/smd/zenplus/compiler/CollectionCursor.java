@@ -8,11 +8,11 @@ public final class CollectionCursor {
     private final Object source, argument;
     private final String op;
     private final Iterator<? extends Map.Entry<?, ?>> entries;
-    private final List<Object> output = new ArrayList<>();
-    private final Map<Object, Object> table = new LinkedHashMap<>();
-    private final Set<Object> seen = new HashSet<>();
-    private final List<Map.Entry<Object, Object>> sorted = new ArrayList<>();
-    private final StringBuilder text = new StringBuilder();
+    private final List<Object> output;
+    private final Map<Object, Object> table;
+    private final Set<Object> seen;
+    private final List<Map.Entry<Object, Object>> sorted;
+    private final StringBuilder text;
     private Object key, value, result;
     private int index = -1;
     private boolean done;
@@ -22,6 +22,26 @@ public final class CollectionCursor {
         this.argument = argument;
         this.op = op;
         entries = source instanceof Map ? ((Map<?, ?>) source).entrySet().iterator() : null;
+        seen = op.equals("distinct") || op.equals("distinctBy") ? new HashSet<>() : null;
+        sorted = op.startsWith("sortedBy") ? new ArrayList<>() : null;
+        text = op.equals("joinToString") ? new StringBuilder() : null;
+        boolean collect;
+        switch (op) {
+            case "map": case "mapIndexed": case "mapNotNull": case "zip":
+            case "toList": case "toArray": case "flatMap": case "flatten":
+            case "sortedBy": case "sortedByDescending":
+                output = new ArrayList<>();
+                table = null;
+                break;
+            case "mapKeys": case "mapValues": case "groupBy": case "associateBy":
+                table = new LinkedHashMap<>();
+                output = null;
+                break;
+            default:
+                collect = op.startsWith("filter") || op.startsWith("take") || op.startsWith("drop") || seen != null;
+                table = collect && entries != null ? new LinkedHashMap<>() : null;
+                output = collect && entries == null ? new ArrayList<>() : null;
+        }
         switch (op) {
             case "fold": result = argument; break;
             case "any": result = false; break;
