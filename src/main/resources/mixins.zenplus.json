@@ -1,11 +1,12 @@
 {
   "required": true,
+  "refmap": "mixins.zenplus.refmap.json",
   "minVersion": "0.8",
   "package": "com.smd.zenplus.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": ["AnyMixin", "ParsedExpressionMixin", "BinaryMixin", "ConditionalMixin", "LiteralMixin", "ReturnAccess",
     "StatementMixin", "InitializerMixin", "FunctionMixin", "MemberAccess", "IndexAccess", "ArrayMixin", "CollectionCallMixin",
     "LogicalAccess", "AnyBoolMixin", "VariableAccess", "InstanceAccess", "UnaryAccess", "IfMixin",
-    "LogicalMixin", "FunctionAccess", "JavaLambdaMixin"],
+    "LogicalMixin", "FunctionAccess", "JavaLambdaMixin", "StackOriginAccess", "LongArrayAccess"],
   "injectors": {"defaultRequire": 1}
 }

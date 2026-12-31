@@ -2,7 +2,7 @@
 
 ZenPlus 是面向 JVM 的渐进式类型脚本语言，简单脚本依靠推断，复杂模块可显式声明类型，动态数据保留 `any`。
 兼容 ZenScript 的声明、运算符、Java 互操作和加载流程，支持命令式、函数式和面向对象编程。
-优先使用表达式与可组合的标准库，所有 `.zs` 脚本直接可用，暂缓游戏专用 API。
+优先使用表达式与可组合的标准库，所有 `.zs` 脚本直接可用.
 
 在 Minecraft 1.12.2 中安装 CraftTweaker、ZenUtils、MixinBooter 和 ZenPlus 后即可在现有 `.zs` 脚本中使用。
 

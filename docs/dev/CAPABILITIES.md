@@ -29,6 +29,6 @@ RoidTweaker 1.3.4，CurseForge 项目 1281678，文件 9224308。仅作为避免
 |文本|RegexMatcher、IMutableString|正则匹配、可变字符串|
 |时间|DateUtil|日期和时间工具|
 |配置|IConfigFile|Forge 配置文件操作|
-|游戏集成|IPlayerExpansion、IWorldExpansion、IItemStackExpansion 等|玩家、世界、物品以及特定模组的扩展，暂缓此方向|
+|游戏集成|IPlayerExpansion、IWorldExpansion、IItemStackExpansion 等|玩家、世界、物品以及特定模组的扩展|
 
 新增或修订条目时记录版本、功能和证据来源。需要针对特定模组兼容问题排查时再单独复现。
